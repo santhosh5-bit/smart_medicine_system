@@ -1,0 +1,133 @@
+/* ==========================================================================
+   themes.css
+   All colours of the website live here as CSS variables.
+
+   - :root                    light mode (default)
+   - [data-mode="dark"]       dark mode (set on <html> by theme.js)
+
+   The 4 colours the user can customise:
+     --bg           website background
+     --sidebar-bg   sidebar
+     --card-bg      cards, tables, modals, top bar
+     --primary      accent colour (buttons, active links, charts)
+
+   The 4 preset themes and the custom colour picker are applied by theme.js,
+   which writes these same variables onto <html> and saves them in
+   localStorage under "smartmed-theme" (base.html reads it before the page is
+   drawn, so there is no flash on refresh).
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ----- Customisable colours ----- */
+  --bg: #f1f5f9;
+  --sidebar-bg: #0f2a43;
+  --card-bg: #ffffff;
+  --primary: #0d9488;
+
+  /* ----- Text ----- */
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --primary-contrast: #ffffff;       /* text on top of --primary */
+  --sidebar-text: #b6c5d6;
+  --sidebar-text-active: #ffffff;
+
+  /* ----- Colours worked out from the four above ----- */
+  --primary-dark: color-mix(in srgb, var(--primary) 82%, black);
+  --primary-soft: color-mix(in srgb, var(--primary) 12%, transparent);
+  --primary-border: color-mix(in srgb, var(--primary) 35%, transparent);
+  --sidebar-hover: rgba(255, 255, 255, 0.07);
+  --sidebar-active-bg: color-mix(in srgb, var(--primary) 30%, transparent);
+  --sidebar-border: rgba(255, 255, 255, 0.09);
+
+  /* ----- Surfaces, borders, inputs ----- */
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --input-bg: #ffffff;
+  --table-head-bg: #f8fafc;
+  --table-row-hover: #f8fafc;
+  --skeleton: #e2e8f0;
+
+  /* ----- Status colours (alerts, badges, risk levels) ----- */
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --warning: #d97706;
+  --warning-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --info: #2563eb;
+  --info-soft: #dbeafe;
+  --critical: #9f1239;
+  --critical-soft: #ffe4e6;
+
+  /* ----- Charts ----- */
+  --chart-grid: rgba(100, 116, 139, 0.18);
+  --chart-text: #64748b;
+  --chart-2: #6366f1;
+  --chart-3: #f59e0b;
+  --chart-4: #ef4444;
+  --chart-5: #0ea5e9;
+
+  /* ----- Shape, shadow, motion (same in light and dark) ----- */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.18);
+  --overlay: rgba(15, 23, 42, 0.5);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --speed: 0.22s;
+
+  /* ----- Layout ----- */
+  --sidebar-width: 260px;
+  --topbar-height: 68px;
+
+  /* ----- Fonts ----- */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-heading: "Poppins", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ==========================================================================
+   Dark mode
+   Only the colours change. Anything the user customised stays, because
+   theme.js writes custom values directly on <html>.
+   ========================================================================== */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b1220;
+  --sidebar-bg: #0a101c;
+  --card-bg: #131c2e;
+
+  --text: #e5ecf6;
+  --text-muted: #94a3b8;
+  --sidebar-text: #94a3b8;
+
+  --border: #243047;
+  --border-strong: #33425e;
+  --input-bg: #0f1727;
+  --table-head-bg: #162136;
+  --table-row-hover: #172238;
+  --skeleton: #243047;
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.14);
+  --critical: #fb7185;
+  --critical-soft: rgba(251, 113, 133, 0.16);
+
+  --chart-grid: rgba(148, 163, 184, 0.16);
+  --chart-text: #94a3b8;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
+  --overlay: rgba(0, 0, 0, 0.65);
+}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Analytics</h2>
+    <p class="page-sub" id="rangeText">Sales patterns from confirmed bills. Cancelled bills are not counted.</p>
+  </div>
+  <div class="page-actions">
+    <div class="segmented" id="daysSwitch">
+      <button type="button" data-days="7">7 days</button>
+      <button type="button" data-days="30" class="active">30 days</button>
+      <button type="button" data-days="90">90 days</button>
+    </div>
+  </div>
+</div>
+
+<div class="stats-grid" id="statCards"></div>
+
+<div class="card mb">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Daily revenue and units sold</h3>
+      <div class="card-sub">Bars show revenue, the line shows units sold</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+  </div>
+</div>
+
+<div class="grid grid-2 mb">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Average units by weekday</h3>
+        <div class="card-sub">Today is left out because it is incomplete</div>
+      </div>
+    </div>
+    <div class="card-body"><div class="chart-box-sm"><canvas id="weekdayChart"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Bills by hour of the day</h3>
+        <div class="card-sub">When customers buy</div>
+      </div>
+    </div>
+    <div class="card-body"><div class="chart-box-sm"><canvas id="hourChart"></canvas></div></div>
+  </div>
+</div>
+
+<div class="grid grid-2 mb">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Revenue by category</h3>
+        <div class="card-sub">Share of sales in the selected period</div>
+      </div>
+    </div>
+    <div class="card-body"><div class="chart-box-sm"><canvas id="categoryChart"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Monthly sales</h3>
+        <div class="card-sub">Last 6 months</div>
+      </div>
+    </div>
+    <div class="card-body"><div class="chart-box-sm"><canvas id="monthChart"></canvas></div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Top 10 medicines by revenue</h3>
+      <div class="card-sub">In the selected period</div>
+    </div>
+  </div>
+  <div class="card-body flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th class="num">#</th><th>Medicine</th><th class="num">Units sold</th><th class="num">Revenue</th><th>Share of top 10</th></tr></thead>
+        <tbody id="topBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

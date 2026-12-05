@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Settings &amp; Theme</h2>
+    <p class="page-sub">Change how the website looks. Every change applies instantly and is remembered after a refresh.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-secondary" id="resetTheme" type="button">
+      <svg class="icon" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>
+      Reset to default
+    </button>
+  </div>
+</div>
+
+<div class="grid grid-main">
+
+  <div>
+    <!-- Mode -->
+    <div class="card mb">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Appearance</h3>
+          <div class="card-sub">Switch between light and dark mode</div>
+        </div>
+        <div class="segmented" id="modeSwitch">
+          <button type="button" data-mode="light">Light</button>
+          <button type="button" data-mode="dark">Dark</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="form-hint" id="modeHint"></div>
+      </div>
+    </div>
+
+    <!-- Presets -->
+    <div class="card mb">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Preset themes</h3>
+          <div class="card-sub">Pick a ready-made colour scheme. Each one has a light and a dark version.</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="theme-presets" id="presetGrid"></div>
+      </div>
+    </div>
+
+    <!-- Custom colours -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Custom colours</h3>
+          <div class="card-sub">Choose your own colours. The page updates while you pick.</div>
+        </div>
+        <span class="badge badge-primary" id="customBadge">Using a preset</span>
+      </div>
+      <div class="card-body">
+        <div id="colorRows"></div>
+        <p class="form-hint" style="margin-top:12px">
+          If you choose a dark card colour, the website switches to dark mode automatically so the text stays easy to read.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <!-- Live preview -->
+    <div class="card mb">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Live preview</h3>
+          <div class="card-sub">How your colours look together</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="stat-card" style="animation:none;margin-bottom:14px">
+          <div class="stat-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><use href="#i-inventory"/></svg></div>
+          <div class="stat-body">
+            <div class="stat-label">Total medicines</div>
+            <div class="stat-value">34</div>
+            <div class="stat-meta">Sample card</div>
+          </div>
+        </div>
+        <div class="flex gap-8" style="flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn btn-primary btn-sm" type="button">Primary</button>
+          <button class="btn btn-secondary btn-sm" type="button">Secondary</button>
+          <span class="badge badge-success badge-dot">In stock</span>
+          <span class="badge badge-warning badge-dot">Low stock</span>
+          <span class="badge badge-danger badge-dot">Expired</span>
+        </div>
+        <div class="progress" style="margin-bottom:14px"><div class="progress-bar" style="width:65%"></div></div>
+        <input class="input" type="text" placeholder="Sample search box">
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">System information</h3>
+          <div class="card-sub">Shown on printed bills</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="list-plain">
+          <li class="list-row"><span class="text-muted">Pharmacy</span><strong>{{ pharmacy_name }}</strong></li>
+          <li class="list-row"><span class="text-muted">Address</span><span class="text-right">{{ pharmacy_address }}</span></li>
+          <li class="list-row"><span class="text-muted">Phone</span><span>{{ pharmacy_phone }}</span></li>
+          <li class="list-row"><span class="text-muted">Server</span><span id="serverStatus">Checking...</span></li>
+          <li class="list-row"><span class="text-muted">Medicines in database</span><span id="serverMeds">&mdash;</span></li>
+        </ul>
+        <p class="form-hint" style="margin:12px 0 0">
+          To change these details, or the default lead time and risk limits, edit <code>config.py</code>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var KEYS = [
+    { key: "bg", label: "Website background", note: "Behind all pages" },
+    { key: "sidebar", label: "Sidebar", note: "The menu on the left" },
+    { key: "card", label: "Card background", note: "Cards, tables, top bar and pop-ups" },
+    { key: "primary", label: "Accent colour", note: "Buttons, active links and charts" }
+  ];
+
+  var presetGrid = App.qs("#presetGrid");
+  var colorRows = App.qs("#colorRows");
+  var modeButtons = App.qsa("#modeSwitch button");
+
+  function buildColorRows() {
+    colorRows.innerHTML = KEYS.map(function (k) {
+      return '<div class="color-row">' +
+        '<div class="meta"><div class="fw-600">' + k.label + '</div>' +
+        '<div class="form-hint">' + k.note + '</div></div>' +
+        '<span class="color-hex" data-hex="' + k.key + '"></span>' +
+        '<input type="color" class="input" data-color="' + k.key + '" aria-label="' + k.label + '">' +
+        '</div>';
+    }).join("");
+
+    App.qsa("input[data-color]", colorRows).forEach(function (input) {
+      /* "input" fires continuously while the picker moves, so the page updates live */
+      input.addEventListener("input", function () {
+        Theme.setCustom(input.getAttribute("data-color"), input.value);
+      });
+    });
+  }
+
+  function renderPresets() {
+    var state = Theme.state();
+    presetGrid.innerHTML = Theme.presets.map(function (p) {
+      var c = p[state.mode];
+      var active = !state.custom && state.preset === p.id;
+      return '<button type="button" class="preset-card' + (active ? " active" : "") + '" data-preset="' + p.id + '">' +
+        '<div class="preset-preview" style="background:' + c.bg + '">' +
+          '<div class="p-side" style="background:' + c.sidebar + '"></div>' +
+          '<div class="p-main"><div class="p-card" style="background:' + c.card + '"></div>' +
+          '<div class="p-card" style="background:' + c.card + ';width:70%"></div>' +
+          '<div class="p-btn" style="background:' + c.primary + '"></div></div>' +
+        '</div>' +
+        '<div class="preset-name">' + App.esc(p.name) + (active ? " &#10003;" : "") + '</div>' +
+        '<div class="form-hint">' + App.esc(p.note) + '</div>' +
+        '</button>';
+    }).join("");
+
+    App.qsa(".preset-card", presetGrid).forEach(function (card) {
+      card.addEventListener("click", function () {
+        Theme.applyPreset(card.getAttribute("data-preset"));
+        App.toast("Theme changed to " + card.querySelector(".preset-name").textContent.replace("\u2713", "").trim() + ".", "success");
+      });
+    });
+  }
+
+  function syncControls() {
+    var state = Theme.state();
+    var colors = Theme.colors();
+
+    modeButtons.forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-mode") === state.mode);
+    });
+    App.qs("#modeHint").textContent = state.custom
+      ? "You are using custom colours, so the mode was chosen automatically from your card colour."
+      : "Choosing a mode returns to the colours of the selected preset.";
+    App.qs("#customBadge").textContent = state.custom ? "Custom colours" : "Using a preset";
+
+    KEYS.forEach(function (k) {
+      var input = App.qs('input[data-color="' + k.key + '"]', colorRows);
+      /* Only write when different, so a colour picker being dragged is not interrupted */
+      if (input && input.value.toLowerCase() !== colors[k.key].toLowerCase()) input.value = colors[k.key];
+      var hex = App.qs('[data-hex="' + k.key + '"]', colorRows);
+      if (hex) hex.textContent = colors[k.key].toUpperCase();
+    });
+    renderPresets();
+  }
+
+  modeButtons.forEach(function (b) {
+    b.addEventListener("click", function () { Theme.setMode(b.getAttribute("data-mode")); });
+  });
+
+  App.qs("#resetTheme").addEventListener("click", function () {
+    App.confirm({
+      title: "Reset theme?",
+      message: "This returns the website to the default Ocean Teal light theme.",
+      confirmText: "Reset"
+    }).then(function (yes) {
+      if (yes) {
+        Theme.reset();
+        App.toast("Theme reset to the default.", "success");
+      }
+    });
+  });
+
+  buildColorRows();
+  syncControls();
+  Theme.onChange(syncControls);
+
+  App.api.get("/api/health").then(function (data) {
+    App.qs("#serverStatus").innerHTML = App.badge("Running", "success", true);
+    App.qs("#serverMeds").textContent = App.num(data.medicines);
+  }).catch(function () {
+    App.qs("#serverStatus").innerHTML = App.badge("Not reachable", "danger", true);
+  });
+})();
+</script>
+{% endblock %}

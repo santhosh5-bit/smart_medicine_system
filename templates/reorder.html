@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Smart Reorder</h2>
+    <p class="page-sub">Safety stock, reorder point and order quantity calculated from the demand forecast and each supplier's lead time.</p>
+  </div>
+  <div class="page-actions">
+    <select class="select" id="reviewSelect" style="width:auto" title="Days of demand to cover after delivery">
+      <option value="15">Cover 15 days</option>
+      <option value="30" selected>Cover 30 days</option>
+      <option value="45">Cover 45 days</option>
+      <option value="60">Cover 60 days</option>
+    </select>
+    <select class="select" id="zSelect" style="width:auto" title="Service level (safety stock)">
+      <option value="1.28">Service level 90%</option>
+      <option value="1.65" selected>Service level 95%</option>
+      <option value="2.33">Service level 99%</option>
+    </select>
+  </div>
+</div>
+
+<div class="stats-grid" id="summaryCards"></div>
+
+<div class="grid grid-main mb">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Stock vs reorder point</h3>
+        <div class="card-sub">Top 10 most urgent medicines that need an order</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-box"><canvas id="stockChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Smart method vs threshold</h3>
+        <div class="card-sub">Compared with a fixed low-stock alert</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="compare-grid" id="compareBoxes" style="grid-template-columns:1fr"></div>
+      <p class="form-hint" id="compareNote" style="margin:12px 0 0"></p>
+    </div>
+  </div>
+</div>
+
+<div class="card mb">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Purchase recommendations by supplier</h3>
+      <div class="card-sub">What to order from each supplier, most urgent supplier first</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="grid grid-2" id="orderCards"></div>
+  </div>
+</div>
+
+<div class="card mb">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Reorder recommendation for every medicine</h3>
+      <div class="card-sub">Most urgent first. Click the eye icon to see the step-by-step calculation.</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="toolbar" style="margin-bottom:0">
+      <div class="search-box">
+        <svg class="icon" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+        <input class="input" id="searchInput" type="text" placeholder="Search medicine, code or category...">
+      </div>
+      <select class="select" id="priorityFilter">
+        <option value="">All priorities</option>
+        <option value="CRITICAL">Critical</option>
+        <option value="HIGH">High</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="LOW">Low</option>
+        <option value="NONE">No order needed</option>
+      </select>
+      <label class="flex gap-8" style="align-items:center;cursor:pointer">
+        <input type="checkbox" id="onlyNeeded"> <span>Only medicines to order</span>
+      </label>
+      <button class="btn btn-ghost btn-sm" id="clearFilters" type="button">Clear</button>
+    </div>
+  </div>
+  <div class="card-body flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Medicine</th><th>Supplier</th><th class="num">Stock</th><th class="num">Safety stock</th>
+            <th class="num">Reorder point</th><th class="num">Order up to</th><th class="num">Order qty</th>
+            <th class="num">Cost</th><th>Order by</th><th>Priority</th><th>Threshold</th><th class="num">Details</th>
+          </tr>
+        </thead>
+        <tbody id="reorderBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-body" style="padding-top:12px">
+    <span class="form-hint" id="countNote"></span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h3 class="card-title" style="margin-bottom:8px">How the numbers are calculated</h3>
+    <ol class="calc-steps">
+      <li><strong>Safety stock</strong> = Z &times; standard deviation of daily demand &times; &radic;(lead time). It protects against demand that is higher than expected while waiting for delivery.</li>
+      <li><strong>Reorder point</strong> = forecast demand during the supplier lead time + safety stock. When stock falls to this level, order.</li>
+      <li><strong>Order up to</strong> = forecast demand over (lead time + cover days) + safety stock.</li>
+      <li><strong>Order quantity</strong> = order up to &minus; current sellable stock. Expired stock is never counted.</li>
+      <li><strong>Priority</strong>: Critical means stock runs out before the supplier can deliver. The others follow the shortage risk score.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reorder.js') }}"></script>
+{% endblock %}

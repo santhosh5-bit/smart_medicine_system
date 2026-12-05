@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Dashboard</h2>
+    <p class="page-sub">Live overview of stock, sales, shortage risk and expiry. <span id="updatedAt"></span></p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-secondary btn-sm" id="refreshBtn" type="button">
+      <svg class="icon" viewBox="0 0 24 24"><use href="#i-refresh"/></svg> Refresh
+    </button>
+    <a href="/billing" class="btn btn-primary btn-sm">
+      <svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg> New Bill
+    </a>
+  </div>
+</div>
+
+<!-- Headline numbers -->
+<div class="stats-grid" id="statCards">
+  <div class="loading-box" style="grid-column:1/-1"><span class="spinner"></span><span>Loading dashboard...</span></div>
+</div>
+
+<!-- Demand forecast + alerts -->
+<div class="grid grid-main mb">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Demand forecast</h3>
+        <div class="card-sub">Units sold per day (all medicines): last 30 days and the next 15 days</div>
+      </div>
+      <div class="legend"><span>Actual sales</span><span class="l3">Forecast</span></div>
+    </div>
+    <div class="card-body">
+      <div class="chart-box"><canvas id="demandChart"></canvas></div>
+      <p class="form-hint" id="demandNote" style="margin:12px 0 0"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Alerts</h3>
+        <div class="card-sub">Most urgent first</div>
+      </div>
+      <span id="alertBadge"></span>
+    </div>
+    <div class="card-body" style="max-height:440px;overflow-y:auto">
+      <div class="alert-list" id="alertList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Risk, comparison, categories -->
+<div class="grid grid-3 mb">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Stock risk summary</h3>
+        <div class="card-sub">Shortage risk score of every medicine</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-box-sm"><canvas id="riskChart"></canvas></div>
+      <p class="form-hint" id="riskNote" style="margin:12px 0 0;text-align:center"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Threshold vs forecast</h3>
+        <div class="card-sub">Fixed low-stock alert compared with the forecasting method</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="compare-grid" id="compareBoxes" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      <p class="form-hint" id="compareNote" style="margin:12px 0 0"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Stock value by category</h3>
+        <div class="card-sub">Top 8 categories</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-box-sm"><canvas id="categoryChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Sales trend + top risk -->
+<div class="grid grid-main mb">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Sales trend</h3>
+        <div class="card-sub">Daily revenue from confirmed bills</div>
+      </div>
+      <div class="segmented" id="trendSwitch">
+        <button type="button" data-days="7">7 days</button>
+        <button type="button" data-days="30" class="active">30 days</button>
+        <button type="button" data-days="90">90 days</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-box"><canvas id="trendChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Highest shortage risk</h3>
+        <div class="card-sub">Top 5 medicines</div>
+      </div>
+      <a href="/forecasting" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    <div class="card-body flush">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Medicine</th><th class="num">Stock</th><th>Runs out</th><th>Risk</th></tr></thead>
+          <tbody id="topRiskBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Movers -->
+<div class="grid grid-2 mb">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Fast-moving medicines</h3>
+        <div class="card-sub">Most units sold in the last 30 days</div>
+      </div>
+    </div>
+    <div class="card-body"><ul class="list-plain" id="fastList"></ul></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Slow-moving medicines</h3>
+        <div class="card-sub">Fewest units sold in the last 30 days (with stock on the shelf)</div>
+      </div>
+    </div>
+    <div class="card-body"><ul class="list-plain" id="slowList"></ul></div>
+  </div>
+</div>
+
+<!-- Recent bills -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Recent bills</h3>
+      <div class="card-sub">Latest 8 bills</div>
+    </div>
+    <a href="/billing" class="btn btn-ghost btn-sm">Open billing</a>
+  </div>
+  <div class="card-body flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Bill</th><th>Customer</th><th class="num">Units</th><th class="num">Total</th><th>Time</th><th>Status</th></tr>
+        </thead>
+        <tbody id="recentBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

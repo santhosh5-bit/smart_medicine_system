@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Demand Forecasting</h2>
+    <p class="page-sub">Forecasts built from real billing history. Today is left out because it is incomplete.</p>
+  </div>
+  <div class="page-actions">
+    <div class="segmented" id="methodSwitch">
+      <button type="button" data-method="moving_average">Moving average</button>
+      <button type="button" data-method="linear_regression">Linear regression</button>
+      <button type="button" data-method="combined" class="active">Combined</button>
+    </div>
+    <select class="select" id="historySelect" style="width:auto" title="Days of history used">
+      <option value="30">Last 30 days</option>
+      <option value="60">Last 60 days</option>
+      <option value="90" selected>Last 90 days</option>
+    </select>
+  </div>
+</div>
+
+<div class="notice mb" id="methodNote"></div>
+
+<div class="stats-grid" id="summaryCards"></div>
+
+<!-- Chart for one medicine -->
+<div class="grid grid-main mb">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title" id="chartTitle">Sales history and forecast</h3>
+        <div class="card-sub">Pick a medicine in the table below, or here:</div>
+      </div>
+      <select class="select" id="medicineSelect" style="width:auto;max-width:240px"></select>
+    </div>
+    <div class="card-body">
+      <div class="chart-box"><canvas id="historyChart"></canvas></div>
+      <p class="form-hint" id="historyNote" style="margin:12px 0 0"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Forecast demand vs stock</h3>
+        <div class="card-sub">Running total of the next 30 days</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-box-sm"><canvas id="stockChart"></canvas></div>
+      <div id="detailBox" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Forecast table -->
+<div class="card mb">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Forecast for every medicine</h3>
+      <div class="card-sub">Highest shortage risk first. Green means stock covers the forecast demand, red means it does not.</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="toolbar" style="margin-bottom:0">
+      <div class="search-box">
+        <svg class="icon" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+        <input class="input" id="searchInput" type="text" placeholder="Search medicine...">
+      </div>
+      <select class="select" id="riskFilter">
+        <option value="">All risk levels</option>
+        <option value="HIGH">High risk</option>
+        <option value="MEDIUM">Medium risk</option>
+        <option value="LOW">Low risk</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" id="clearFilters" type="button">Clear</button>
+    </div>
+  </div>
+  <div class="card-body flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Medicine</th><th class="num">Stock</th><th class="num">Per day</th><th>Trend</th>
+            <th class="num">7 days</th><th class="num">15 days</th><th class="num">30 days</th>
+            <th>Runs out</th><th>Risk score</th><th>Threshold vs forecast</th>
+          </tr>
+        </thead>
+        <tbody id="forecastBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-body" style="padding-top:12px">
+    <span class="form-hint" id="countNote"></span>
+  </div>
+</div>
+
+<!-- Threshold vs forecast -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Threshold method vs forecasting method</h3>
+      <div class="card-sub">The threshold warns when stock is at or below the reorder level. Forecasting warns when the shortage risk is medium or high.</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="compare-grid" id="compareBoxes"></div>
+    <div id="compareGroups" style="margin-top:18px"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forecasting.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Expiry Monitoring</h2>
+    <p class="page-sub">Every batch is checked against the demand expected before it expires. Stock is sold earliest-expiry first (FEFO).</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-danger" id="writeOffAllBtn" type="button">
+      <svg class="icon" viewBox="0 0 24 24"><use href="#i-trash"/></svg> Write off all expired
+    </button>
+  </div>
+</div>
+
+<div class="stats-grid" id="summaryCards"></div>
+
+<div class="grid grid-main mb">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Units expiring by window</h3>
+        <div class="card-sub">Units still in stock, and how many are expected to stay unsold</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-box-sm"><canvas id="windowChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Expiry risk of batches</h3>
+        <div class="card-sub">Number of batches at each level</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-box-sm"><canvas id="levelChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Batches</h3>
+      <div class="card-sub">Sorted by risk, then by expiry date. Click the eye icon to see the FEFO queue of a medicine.</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="toolbar" style="margin-bottom:0">
+      <div class="segmented" id="windowSwitch">
+        <button type="button" data-window="" class="active">All</button>
+        <button type="button" data-window="expired">Expired</button>
+        <button type="button" data-window="30">30 days</button>
+        <button type="button" data-window="60">60 days</button>
+        <button type="button" data-window="90">90 days</button>
+      </div>
+      <div class="search-box">
+        <svg class="icon" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+        <input class="input" id="searchInput" type="text" placeholder="Medicine, code or batch number...">
+      </div>
+      <select class="select" id="levelFilter">
+        <option value="">All risk levels</option>
+        <option value="EXPIRED">Expired</option>
+        <option value="HIGH">High</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="LOW">Low</option>
+        <option value="SAFE">Safe</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" id="clearFilters" type="button">Clear</button>
+    </div>
+  </div>
+  <div class="card-body flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Medicine</th><th>Batch</th><th>Expiry</th><th class="num">Quantity</th>
+            <th class="num">Demand / day</th><th class="num">Expected to sell</th>
+            <th class="num">At risk</th><th class="num">Value at risk</th><th>Risk</th><th>Suggested action</th><th class="num">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="batchBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-body" style="padding-top:12px">
+    <span class="form-hint" id="countNote"></span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h3 class="card-title" style="margin-bottom:8px">How the expiry risk is calculated</h3>
+    <ol class="calc-steps">
+      <li>Demand per day is the combined forecast (moving average and linear regression) for that medicine.</li>
+      <li>Batches are taken in FEFO order. Each batch can only sell the demand left over by earlier batches before it expires.</li>
+      <li>Units at risk = batch quantity &minus; expected sales. A batch expiring in 5 days for a medicine selling 10 per day can sell about 50 units, so a batch of 100 has 50 at risk.</li>
+      <li>High risk is 50% or more at risk, Medium is 20% or more, Low is anything above 0, and Safe means all units are expected to sell.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/expiry.js') }}"></script>
+{% endblock %}
